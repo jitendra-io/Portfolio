@@ -10,6 +10,7 @@ export interface ProjectItem {
   tech: string[];
   span: 'wide' | 'tall' | 'standard';
   link?: string;
+  icon?: string;
 }
 
 export interface GridSlide {
@@ -21,10 +22,12 @@ export interface GridSlide {
 
 export interface TimelineEntry {
   id: string;
+  stage: string;
   period: string;
   role: string;
   org: string;
   summary: string;
+  highlights: string[];
   tags: string[];
 }
 
@@ -41,40 +44,94 @@ export const PROFILE = {
 
 export const TIMELINE: TimelineEntry[] = [
   {
-    id: 'fulltime',
-    period: 'Aug 2026 — Present',
-    role: 'Full-Stack & Backend Systems Developer',
-    org: 'Production Engineering',
+    id: 'tenth',
+    stage: '10th',
+    period: '2021',
+    role: 'Secondary School (Class X)',
+    org: 'Secondary School • Board Examination',
     summary:
-      'Architecting backend services, managing Linux/Hetzner deployments, and shipping full-stack web applications.',
-    tags: ['Node.js', 'TypeScript', 'Redis', 'Docker'],
+      'Built strong analytical fundamentals in mathematics and science while discovering an early interest in logic and computers.',
+    highlights: [
+      'Completed Class X board foundation',
+      'Core focus on mathematics & problem solving',
+      'First spark for software and systems thinking',
+    ],
+    tags: ['Mathematics', 'Science', 'Logic', 'Class X'],
   },
   {
-    id: 'qlith',
-    period: 'Jun 2026 — Aug 2026',
-    role: 'Python Full-Stack Developer Intern',
-    org: 'Qlith Innovation Pvt Ltd • Bhubaneswar',
+    id: 'twelfth',
+    stage: '12th',
+    period: '2021 — 2023',
+    role: 'Higher Secondary (Class XII • Science)',
+    org: 'Higher Secondary School • PCM Stream',
     summary:
-      'Built end-to-end Python web modules, REST endpoints, and database integrations in a fast-paced product cycle.',
-    tags: ['Python', 'REST APIs', 'SQL', 'Full-Stack'],
-  },
-  {
-    id: 'mainflow',
-    period: '2025',
-    role: 'MERN Stack Developer Intern',
-    org: 'Main Flow Services & Technologies',
-    summary:
-      'Delivered interactive dashboards and MongoDB/Express APIs across an 8-week remote engineering sprint.',
-    tags: ['MongoDB', 'Express', 'React', 'Node.js'],
+      'Deepened quantitative foundations across Physics, Chemistry, and Mathematics alongside computer fundamentals before entering engineering.',
+    highlights: [
+      'Science stream (PCM) with computer fundamentals',
+      'Strengthened structured analytical reasoning',
+      'Prepared for undergraduate Computer Science & Engineering',
+    ],
+    tags: ['PCM', 'Physics', 'Math', 'Class XII'],
   },
   {
     id: 'giet',
+    stage: 'B.Tech',
     period: '2023 — 2027',
     role: 'B.Tech in Computer Science & Engineering',
     org: 'GIET, Bhubaneswar • 8.4 CGPA',
     summary:
-      'Focused on distributed systems, containers & Kubernetes, software project management, and DSA.',
+      'Focused on distributed systems, containers & Kubernetes, software project management, DBMS, and data structures & algorithms.',
+    highlights: [
+      'Maintaining 8.4 CGPA in Computer Science',
+      'Led Team SIREX (CHAKRAVYUH 1.0 Finalist) & SIH 2025',
+      'Core coursework in DSA, DBMS, OS & Microservices',
+    ],
     tags: ['DSA', 'Docker', 'Microservices', 'DBMS'],
+  },
+  {
+    id: 'mainflow',
+    stage: 'Intern I',
+    period: '2025',
+    role: 'MERN Stack Developer Intern',
+    org: 'Main Flow Services & Technologies',
+    summary:
+      'Delivered interactive dashboards and MongoDB/Express REST APIs across an 8-week remote engineering sprint.',
+    highlights: [
+      'Built full-stack CRUD modules with React & Express',
+      'Integrated MongoDB schemas and responsive UI states',
+      'Collaborated in fast weekly sprint reviews',
+    ],
+    tags: ['MongoDB', 'Express', 'React', 'Node.js'],
+  },
+  {
+    id: 'qlith',
+    stage: 'Intern II',
+    period: 'Jun 2026 — Aug 2026',
+    role: 'Python Full-Stack Developer Intern',
+    org: 'Qlith Innovation Pvt Ltd • Bhubaneswar',
+    summary:
+      'Built end-to-end Python web modules, REST endpoints, and relational database integrations in a fast-paced product cycle.',
+    highlights: [
+      'Engineered Python backend endpoints & SQL queries',
+      'Connected backend services cleanly to frontend workflows',
+      'Shipped production-ready features on tight deadlines',
+    ],
+    tags: ['Python', 'REST APIs', 'SQL', 'Full-Stack'],
+  },
+  {
+    id: 'fulltime',
+    stage: 'First Job',
+    period: 'Aug 2026 — Present',
+    role: 'Full-Stack & Backend Systems Developer',
+    org: 'Production Engineering • First Role',
+    summary:
+      'Architecting backend services, workflow queues, and Linux/Hetzner deployments while shipping reliable full-stack web applications.',
+    highlights: [
+      'Designing resilient Node.js, TypeScript & Redis services',
+      'Managing containerized Docker & Linux/Hetzner infra',
+      'Owning end-to-end API contracts and production stability',
+    ],
+    tags: ['Node.js', 'TypeScript', 'Redis', 'Docker'],
   },
 ];
 
@@ -103,10 +160,11 @@ export const SLIDING_GRID_DECK: GridSlide[] = [
         category: 'Platform',
         description:
           'Custom app storefront with a Developer Studio, VIP Club, Google OAuth, Cloudflare DNS routing, and a 400px slide-over live detail drawer.',
-        metrics: 'Cloudflare • Render • OAuth',
+        metrics: 'upperstore.pages.dev',
         tech: ['React', 'TypeScript', 'Node.js', 'Google OAuth', 'Cloudflare'],
         span: 'tall',
-        link: 'https://jitendra-io.github.io/Upper-Store/',
+        link: 'https://upperstore.pages.dev',
+        icon: 'https://www.google.com/s2/favicons?domain=upperstore.pages.dev&sz=128',
       },
       {
         id: 'ledger',

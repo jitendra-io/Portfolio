@@ -20,8 +20,12 @@ import { LiquidTerminal } from './components/LiquidTerminal';
 import { GitHubPulse } from './components/GithubPulse';
 import { ContactRipple } from './components/ContactRipple';
 import { GitHubActivityCharts } from './components/GitHubActivityCharts';
+import { FolioMetricsStrip } from './components/FolioMetricsStrip';
 import { TimelineWave } from './components/TimelineWave';
 import { ArchitectureVault } from './components/ArchitectureVault';
+import { QueueSimulator } from './components/QueueSimulator';
+import { EngineeringSpecs } from './components/EngineeringSpecs';
+import { StudioDossier } from './components/StudioDossier';
 import { AmbientOceanAudio } from './components/AmbientOceanAudio';
 import { CommandPalette } from './components/CommandPalette';
 import { useExplorerLevel } from './hooks/useExplorerLevel';
@@ -35,6 +39,8 @@ import './styles/spatial.css';
 import './styles/3d-levels.css';
 import './styles/gradings-anim.css';
 import './styles/paper-arch.css';
+import './styles/expansions.css';
+import './styles/journey-fold.css';
 
 const GithubIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
   <svg
@@ -57,6 +63,18 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<ThemeMode>('abyss');
   const [grading, setGrading] = useState<WaterGrading>('vellum');
   const [activeChamber, setActiveChamber] = useState<ChamberMeta>(CHAMBERS[0]);
+  const [visitedIds, setVisitedIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('folio-visited-v1');
+      if (saved) {
+        const parsed = JSON.parse(saved) as string[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Ignore
+    }
+    return [CHAMBERS[0].id];
+  });
   const [copied, setCopied] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
@@ -64,7 +82,27 @@ export const App: React.FC = () => {
 
   const navigateTo = (chamber: ChamberMeta) => {
     setActiveChamber(chamber);
+    setVisitedIds((prev) => {
+      if (prev.includes(chamber.id)) return prev;
+      const next = [...prev, chamber.id];
+      try {
+        localStorage.setItem('folio-visited-v1', JSON.stringify(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
     explorer.grantXp(`chamber-${chamber.id}`, 35, `Explored ${chamber.title}`);
+  };
+
+  const handleResetProgress = () => {
+    explorer.resetProgress();
+    setVisitedIds([activeChamber.id]);
+    try {
+      localStorage.removeItem('folio-visited-v1');
+    } catch {
+      // Ignore
+    }
   };
 
   const toggleTheme = () => setTheme((prev) => (prev === 'abyss' ? 'glacial' : 'abyss'));
@@ -138,6 +176,7 @@ export const App: React.FC = () => {
                 </button>
               </div>
             </section>
+            <FolioMetricsStrip />
             <GitHubActivityCharts />
           </div>
         );
@@ -149,7 +188,13 @@ export const App: React.FC = () => {
         return <SystemBlueprint />;
 
       case 'journey':
-        return <TimelineWave />;
+        return (
+          <TimelineWave
+            onInspectChapter={(id, stage) =>
+              explorer.grantXp(`journey-${id}`, 20, `Unfolded ${stage}`)
+            }
+          />
+        );
 
       case 'skills':
         return (
@@ -168,6 +213,23 @@ export const App: React.FC = () => {
             }
           />
         );
+
+      case 'queue':
+        return (
+          <QueueSimulator
+            onRunJob={() => explorer.grantXp('queue-run', 30, 'Dispatched Queue Job')}
+          />
+        );
+
+      case 'specs':
+        return (
+          <EngineeringSpecs
+            onPrint={() => explorer.grantXp('specs-print', 25, 'Opened Spec Dossier')}
+          />
+        );
+
+      case 'studio':
+        return <StudioDossier />;
 
       case 'terminal':
         return <LiquidTerminal />;
@@ -207,7 +269,7 @@ export const App: React.FC = () => {
         </button>
 
         <nav className="nav-links">
-          {CHAMBERS.map((c) => (
+          {CHAMBERS.filter((c) => c.inTopNav).map((c) => (
             <button
               key={c.id}
               onClick={() => navigateTo(c)}
@@ -244,7 +306,11 @@ export const App: React.FC = () => {
         renderChamber={renderChamber}
       />
 
-      <SpatialRadar activeChamber={activeChamber} onSelect={navigateTo} />
+      <SpatialRadar
+        activeChamber={activeChamber}
+        visitedIds={visitedIds}
+        onSelect={navigateTo}
+      />
       <LevelHud explorer={explorer} />
 
       <CommandPalette
@@ -253,6 +319,9 @@ export const App: React.FC = () => {
         theme={theme}
         onToggleTheme={toggleTheme}
         onCopyEmail={copyEmail}
+        onNavigateChamber={navigateTo}
+        onChangeGrading={setGrading}
+        onResetProgress={handleResetProgress}
       />
     </div>
   );

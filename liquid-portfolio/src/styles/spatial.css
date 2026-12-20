@@ -66,7 +66,7 @@
 
 .spatial-stage {
   position: relative;
-  transition: transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.68s cubic-bezier(0.2, 0.9, 0.25, 1);
   will-change: transform;
 }
 
@@ -74,12 +74,13 @@
   position: absolute;
   width: 100vw;
   height: 100vh;
-  padding: 6.2rem clamp(1.2rem, 5vw, 5.5rem) 5.2rem;
+  padding: 5.8rem clamp(1.2rem, 5vw, 5.5rem) 6.4rem;
   display: flex;
   align-items: center;
   justify-content: center;
   contain: layout style paint;
-  transition: opacity 0.45s var(--ease-liquid), transform 0.55s var(--ease-liquid);
+  transition: opacity 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+    transform 0.52s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 
 .spatial-chamber.is-active {
@@ -90,17 +91,48 @@
 
 .spatial-chamber.is-distant {
   opacity: 0;
-  transform: scale(0.94);
+  transform: scale(0.96);
   pointer-events: none;
   visibility: hidden;
-  transition: opacity 0.35s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+  transition: opacity 0.28s ease, transform 0.42s ease, visibility 0s linear 0.42s;
+}
+
+/* Subtle directional settle when sliding into a chamber */
+.spatial-chamber.is-active[data-dir='right'] .chamber-scroll-inner {
+  animation: folioSlideFromRight 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.spatial-chamber.is-active[data-dir='left'] .chamber-scroll-inner {
+  animation: folioSlideFromLeft 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.spatial-chamber.is-active[data-dir='down'] .chamber-scroll-inner {
+  animation: folioSlideFromBottom 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.spatial-chamber.is-active[data-dir='up'] .chamber-scroll-inner {
+  animation: folioSlideFromTop 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+@keyframes folioSlideFromRight {
+  from { opacity: 0.7; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes folioSlideFromLeft {
+  from { opacity: 0.7; transform: translate3d(-28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes folioSlideFromBottom {
+  from { opacity: 0.7; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes folioSlideFromTop {
+  from { opacity: 0.7; transform: translate3d(0, -26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .chamber-scroll-inner {
-  width: min(100%, 1120px);
+  width: min(100%, 1080px);
   max-height: 100%;
   overflow-y: auto;
-  padding: 0.5rem;
+  padding: 0.5rem 0.5rem 1.25rem;
   scrollbar-width: none;
 }
 
@@ -247,10 +279,29 @@
   max-width: 100%;
 }
 
+.radar-cell.visited .radar-dot {
+  background: var(--accent-1);
+  opacity: 0.65;
+}
+
+.radar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.radar-coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--accent-1);
+}
+
 .radar-hint {
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   color: var(--text-muted);
-  text-align: center;
+  text-align: right;
 }
 
 /* Architecture Vault (ADR) Chamber */

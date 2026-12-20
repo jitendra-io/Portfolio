@@ -19,9 +19,25 @@ interface GitHubRepo {
   updated_at: string;
 }
 
+interface LangStat {
+  lang: string;
+  pct: number;
+  color: string;
+}
+
+const LANG_COLORS = ['var(--accent-1)', 'var(--accent-2)', 'var(--accent-3, #8e7e6c)', 'var(--text-muted)'];
+
+const FALLBACK_LANGS: LangStat[] = [
+  { lang: 'TypeScript', pct: 46, color: LANG_COLORS[0] },
+  { lang: 'Python', pct: 24, color: LANG_COLORS[1] },
+  { lang: 'JavaScript', pct: 19, color: LANG_COLORS[2] },
+  { lang: 'CSS / HTML', pct: 11, color: LANG_COLORS[3] },
+];
+
 export const GitHubPulse: React.FC = () => {
   const [stats, setStats] = useState<GitHubProfile | null>(null);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
+  const [langs, setLangs] = useState<LangStat[]>(FALLBACK_LANGS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -43,7 +59,25 @@ export const GitHubPulse: React.FC = () => {
           setStats((await userRes.json()) as GitHubProfile);
         }
         if (repoRes.ok) {
-          setRepos((await repoRes.json()) as GitHubRepo[]);
+          const repoData = (await repoRes.json()) as GitHubRepo[];
+          setRepos(repoData);
+
+          const counts: Record<string, number> = {};
+          for (const r of repoData) {
+            if (!r.language) continue;
+            counts[r.language] = (counts[r.language] ?? 0) + 1;
+          }
+          const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+          const total = entries.reduce((sum, [, c]) => sum + c, 0);
+          if (total > 0) {
+            setLangs(
+              entries.map(([lang, c], idx) => ({
+                lang,
+                pct: Math.round((c / total) * 100),
+                color: LANG_COLORS[idx % LANG_COLORS.length],
+              }))
+            );
+          }
         }
       } catch {
         // Silently degrade to fallback UI if offline or rate-limited
@@ -93,6 +127,26 @@ export const GitHubPulse: React.FC = () => {
               <GitBranch size={16} />
               <strong>{stats ? stats.following : '—'}</strong>
               <span>Following</span>
+            </div>
+          </div>
+
+          <div className="gh-lang-box">
+            <div className="gh-lang-bar" role="img" aria-label="Repository language distribution">
+              {langs.map((item) => (
+                <div
+                  key={item.lang}
+                  style={{ width: `${item.pct}%`, background: item.color }}
+                  title={`${item.lang}: ${item.pct}%`}
+                />
+              ))}
+            </div>
+            <div className="gh-lang-legend">
+              {langs.map((item) => (
+                <span key={item.lang}>
+                  <span className="gh-lang-dot" style={{ background: item.color }} />
+                  {item.lang} {item.pct}%
+                </span>
+              ))}
             </div>
           </div>
 

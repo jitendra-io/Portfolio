@@ -6,10 +6,11 @@ export interface ChamberMeta {
   row: number;
   depthTag: string;
   accentShift: string;
+  inTopNav?: boolean;
 }
 
 export const GRID_COLS = 3;
-export const GRID_ROWS = 3;
+export const GRID_ROWS = 4;
 
 export const CHAMBERS: ChamberMeta[] = [
   {
@@ -20,6 +21,7 @@ export const CHAMBERS: ChamberMeta[] = [
     row: 0,
     depthTag: 'FOLIO 01 • INDEX',
     accentShift: 'rgba(196, 154, 108, 0.04)',
+    inTopNav: true,
   },
   {
     id: 'projects',
@@ -29,6 +31,7 @@ export const CHAMBERS: ChamberMeta[] = [
     row: 0,
     depthTag: 'FOLIO 02 • ARCHIVE',
     accentShift: 'rgba(138, 168, 150, 0.04)',
+    inTopNav: true,
   },
   {
     id: 'blueprint',
@@ -38,6 +41,7 @@ export const CHAMBERS: ChamberMeta[] = [
     row: 0,
     depthTag: 'FOLIO 03 • TOPOLOGY',
     accentShift: 'rgba(134, 156, 176, 0.04)',
+    inTopNav: true,
   },
   {
     id: 'terminal',
@@ -47,6 +51,7 @@ export const CHAMBERS: ChamberMeta[] = [
     row: 1,
     depthTag: 'FOLIO 04 • CONSOLE',
     accentShift: 'rgba(168, 153, 132, 0.04)',
+    inTopNav: true,
   },
   {
     id: 'sandbox',
@@ -92,5 +97,34 @@ export const CHAMBERS: ChamberMeta[] = [
     row: 2,
     depthTag: 'FOLIO 09 • ADRs',
     accentShift: 'rgba(176, 154, 130, 0.04)',
+    inTopNav: true,
+  },
+  {
+    id: 'queue',
+    title: 'Queue Lab',
+    shortLabel: '10 / Queue',
+    col: 0,
+    row: 3,
+    depthTag: 'FOLIO 10 • QUEUE LAB',
+    accentShift: 'rgba(196, 154, 108, 0.04)',
+    inTopNav: true,
+  },
+  {
+    id: 'specs',
+    title: 'Spec Dossier',
+    shortLabel: '11 / Specs',
+    col: 1,
+    row: 3,
+    depthTag: 'FOLIO 11 • DOSSIER',
+    accentShift: 'rgba(138, 168, 150, 0.04)',
+  },
+  {
+    id: 'studio',
+    title: 'Studio Colophon',
+    shortLabel: '12 / Studio',
+    col: 2,
+    row: 3,
+    depthTag: 'FOLIO 12 • COLOPHON',
+    accentShift: 'rgba(134, 156, 176, 0.04)',
   },
 ];

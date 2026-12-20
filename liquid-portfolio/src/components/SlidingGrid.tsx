@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, Sparkles, X } from 'lucide-react';
 import { type GridSlide, type ProjectItem } from '../data/portfolio';
+import { GradeBadge, type GradeTier } from './GradeBadge';
+
+const CATEGORIES = ['All', 'Systems', 'Platform', 'Backend', 'Hackathon', 'AI / Tooling'] as const;
+
+const gradeForCategory = (cat: ProjectItem['category']): GradeTier => {
+  if (cat === 'Systems') return 'S+';
+  if (cat === 'Platform' || cat === 'Backend') return 'S';
+  return 'A+';
+};
 
 interface SlidingGridProps {
   slides: GridSlide[];
@@ -9,6 +18,7 @@ interface SlidingGridProps {
 export const SlidingGrid: React.FC<SlidingGridProps> = ({ slides }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [selected, setSelected] = useState<ProjectItem | null>(null);
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
   const dragStartX = useRef<number | null>(null);
 
   const goTo = (index: number) => {
@@ -64,6 +74,18 @@ export const SlidingGrid: React.FC<SlidingGridProps> = ({ slides }) => {
             ))}
           </div>
           <p className="slide-tagline">{slides[activeIndex].tagline}</p>
+          <div className="deck-filters" role="group" aria-label="Filter projects by category">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`glass-pill deck-filter-pill ${category === cat ? 'active' : ''}`}
+                onClick={() => setCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="slide-controls">
@@ -94,9 +116,14 @@ export const SlidingGrid: React.FC<SlidingGridProps> = ({ slides }) => {
           className="sliding-track"
           style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
         >
-          {slides.map((slide) => (
-            <div key={slide.id} className="bento-slide">
-              {slide.projects.map((item, idx) => (
+          {slides.map((slide, sIdx) => (
+            <div
+              key={slide.id}
+              className={`bento-slide ${sIdx === activeIndex ? 'is-current' : 'is-away'}`}
+            >
+              {slide.projects
+                .filter((item) => category === 'All' || item.category === category)
+                .map((item, idx) => (
                 <article
                   key={item.id}
                   className={`liquid-card span-${item.span}`}
@@ -106,13 +133,30 @@ export const SlidingGrid: React.FC<SlidingGridProps> = ({ slides }) => {
                 >
                   <div className="card-sheen" aria-hidden="true" />
                   <div className="card-top">
-                    <span className="category-chip">{item.category}</span>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <span className="category-chip">{item.category}</span>
+                      <GradeBadge grade={gradeForCategory(item.category)} />
+                    </div>
                     <span className="metric-tag">{item.metrics}</span>
                   </div>
 
                   <div className="card-body">
-                    <h3>{item.title}</h3>
-                    <p className="card-subtitle">{item.subtitle}</p>
+                    <div className="card-title-row">
+                      {item.icon && (
+                        <img
+                          src={item.icon}
+                          alt={`${item.title} icon`}
+                          className="project-icon"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      )}
+                      <div>
+                        <h3>{item.title}</h3>
+                        <p className="card-subtitle">{item.subtitle}</p>
+                      </div>
+                    </div>
                     <p className="card-desc">{item.description}</p>
                   </div>
 
@@ -135,7 +179,25 @@ export const SlidingGrid: React.FC<SlidingGridProps> = ({ slides }) => {
         </div>
       </div>
 
-      {/* Liquid Glass Slide-Over Detail Drawer */}
+      {/* Pagination Dots & Slide Index */}
+      <div className="sliding-dots" role="tablist" aria-label="Project deck slides">
+        {slides.map((slide, idx) => (
+          <button
+            key={slide.id}
+            type="button"
+            role="tab"
+            aria-selected={idx === activeIndex}
+            className={`sliding-dot ${idx === activeIndex ? 'active' : ''}`}
+            onClick={() => goTo(idx)}
+            title={slide.label}
+          >
+            <span className="sliding-dot-bar" />
+            <span className="sliding-dot-text">0{idx + 1}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Slide-Over Detail Drawer */}
       <aside className={`glass-drawer ${selected ? 'open' : ''}`} aria-hidden={!selected}>
         {selected && (
           <div className="drawer-content">
@@ -150,8 +212,22 @@ export const SlidingGrid: React.FC<SlidingGridProps> = ({ slides }) => {
               </button>
             </div>
 
-            <h2>{selected.title}</h2>
-            <p className="drawer-subtitle">{selected.subtitle}</p>
+            <div className="card-title-row">
+              {selected.icon && (
+                <img
+                  src={selected.icon}
+                  alt={`${selected.title} icon`}
+                  className="project-icon lg"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              )}
+              <div>
+                <h2>{selected.title}</h2>
+                <p className="drawer-subtitle">{selected.subtitle}</p>
+              </div>
+            </div>
             <div className="drawer-metric">{selected.metrics}</div>
             <p className="drawer-desc">{selected.description}</p>
 

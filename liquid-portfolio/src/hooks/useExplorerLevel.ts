@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export interface ExplorerState {
   xp: number;
@@ -7,20 +7,50 @@ export interface ExplorerState {
   progressPct: number;
   toast: string | null;
   grantXp: (actionId: string, amount: number, label: string) => void;
+  resetProgress: () => void;
 }
+
+const STORAGE_KEY = 'folio-explorer-v1';
 
 const RANKS = [
   { minXp: 0, level: 1, title: 'Desk Reader' },
-  { minXp: 60, level: 2, title: 'Draftsperson' },
-  { minXp: 140, level: 3, title: 'Systems Designer' },
-  { minXp: 240, level: 4, title: 'Lead Architect' },
-  { minXp: 360, level: 5, title: 'Master Folio' },
+  { minXp: 80, level: 2, title: 'Draftsperson' },
+  { minXp: 180, level: 3, title: 'Systems Designer' },
+  { minXp: 320, level: 4, title: 'Lead Architect' },
+  { minXp: 480, level: 5, title: 'Master Folio' },
 ];
 
+function loadSaved(): { xp: number; completed: string[] } {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { xp: 20, completed: ['init'] };
+    const parsed = JSON.parse(raw) as { xp?: number; completed?: string[] };
+    return {
+      xp: typeof parsed.xp === 'number' ? parsed.xp : 20,
+      completed: Array.isArray(parsed.completed) ? parsed.completed : ['init'],
+    };
+  } catch {
+    return { xp: 20, completed: ['init'] };
+  }
+}
+
 export function useExplorerLevel(): ExplorerState {
-  const [xp, setXp] = useState(20);
-  const [completed, setCompleted] = useState<Set<string>>(() => new Set(['init']));
+  const [xp, setXp] = useState(() => loadSaved().xp);
+  const [completed, setCompleted] = useState<Set<string>>(
+    () => new Set(loadSaved().completed)
+  );
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ xp, completed: Array.from(completed) })
+      );
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [xp, completed]);
 
   const currentRank =
     [...RANKS].reverse().find((r) => xp >= r.minXp) ?? RANKS[0];
@@ -57,6 +87,18 @@ export function useExplorerLevel(): ExplorerState {
     [completed]
   );
 
+  const resetProgress = useCallback(() => {
+    setXp(20);
+    setCompleted(new Set(['init']));
+    setToast('Progress reset • Lv.1 Desk Reader');
+    setTimeout(() => setToast(null), 2200);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
   return {
     xp,
     level: currentRank.level,
@@ -64,5 +106,6 @@ export function useExplorerLevel(): ExplorerState {
     progressPct,
     toast,
     grantXp,
+    resetProgress,
   };
 }

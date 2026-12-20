@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { PROFILE, SLIDING_GRID_DECK, type ThemeMode } from '../data/portfolio';
+import { CHAMBERS, type ChamberMeta } from '../data/chambers';
+import { type WaterGrading } from './GradientMoodBar';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -17,6 +19,9 @@ interface CommandPaletteProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onCopyEmail: () => void;
+  onNavigateChamber?: (chamber: ChamberMeta) => void;
+  onChangeGrading?: (grading: WaterGrading) => void;
+  onResetProgress?: () => void;
 }
 
 interface CommandAction {
@@ -33,6 +38,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   theme,
   onToggleTheme,
   onCopyEmail,
+  onNavigateChamber,
+  onChangeGrading,
+  onResetProgress,
 }) => {
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
@@ -47,46 +55,49 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         hint: p.subtitle,
         run: () => {
           if (p.link) window.open(p.link, '_blank', 'noopener,noreferrer');
-          else document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+          else onNavigateChamber?.(CHAMBERS[1]);
         },
       }))
     );
 
+    const folioActions: CommandAction[] = CHAMBERS.map((chamber) => ({
+      id: `folio-${chamber.id}`,
+      label: `Go to ${chamber.shortLabel} — ${chamber.title}`,
+      group: 'Navigation' as const,
+      hint: `[${chamber.col},${chamber.row}]`,
+      run: () => onNavigateChamber?.(chamber),
+    }));
+
+    const gradingActions: CommandAction[] = onChangeGrading
+      ? (['vellum', 'sage', 'slate', 'clay'] as WaterGrading[]).map((g) => ({
+          id: `grade-${g}`,
+          label: `Apply ${g[0].toUpperCase() + g.slice(1)} Paper Grading`,
+          group: 'Actions' as const,
+          hint: 'Palette',
+          run: () => onChangeGrading(g),
+        }))
+      : [];
+
     return [
-      {
-        id: 'nav-work',
-        label: 'Jump to Sliding Projects Grid',
-        group: 'Navigation',
-        hint: '#work',
-        run: () => document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' }),
-      },
-      {
-        id: 'nav-github',
-        label: `Jump to GitHub Pulse (@${PROFILE.handle})`,
-        group: 'Navigation',
-        hint: '#github',
-        run: () => document.getElementById('github')?.scrollIntoView({ behavior: 'smooth' }),
-      },
-      {
-        id: 'nav-journey',
-        label: 'Jump to Engineering Timeline',
-        group: 'Navigation',
-        hint: '#journey',
-        run: () => document.getElementById('journey')?.scrollIntoView({ behavior: 'smooth' }),
-      },
-      {
-        id: 'nav-contact',
-        label: 'Jump to Contact Dispatch',
-        group: 'Navigation',
-        hint: '#contact',
-        run: () => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }),
-      },
+      ...folioActions,
       {
         id: 'act-theme',
         label: `Switch to ${theme === 'abyss' ? 'Warm Cotton Paper' : 'Charcoal Ink Paper'}`,
         group: 'Actions',
         hint: 'Theme',
         run: onToggleTheme,
+      },
+      ...gradingActions,
+      {
+        id: 'act-print',
+        label: 'Print / Save Spec Dossier PDF',
+        group: 'Actions',
+        hint: 'Print',
+        run: () => {
+          const specs = CHAMBERS.find((c) => c.id === 'specs');
+          if (specs) onNavigateChamber?.(specs);
+          setTimeout(() => window.print(), 350);
+        },
       },
       {
         id: 'act-email',
@@ -102,9 +113,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         hint: 'External',
         run: () => window.open(PROFILE.github, '_blank', 'noopener,noreferrer'),
       },
+      ...(onResetProgress
+        ? [
+            {
+              id: 'act-reset',
+              label: 'Reset Explorer XP & Visited Map',
+              group: 'Actions' as const,
+              hint: 'Local',
+              run: onResetProgress,
+            },
+          ]
+        : []),
       ...projectActions,
     ];
-  }, [theme, onToggleTheme, onCopyEmail]);
+  }, [theme, onToggleTheme, onCopyEmail, onNavigateChamber, onChangeGrading, onResetProgress]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

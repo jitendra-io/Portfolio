@@ -35,7 +35,7 @@ export const ContactRipple: React.FC = () => {
     <section className="contact-section" id="contact">
       <div className="section-heading">
         <span className="category-chip">Open Channel</span>
-        <h2>Send a Ripple</h2>
+        <h2>Send a Dispatch</h2>
       </div>
 
       <div className="liquid-surface contact-panel">
@@ -44,7 +44,7 @@ export const ContactRipple: React.FC = () => {
             <div className="sent-orb">
               <CheckCircle2 size={32} />
             </div>
-            <h3>Ripple Received</h3>
+            <h3>Dispatch Received</h3>
             <p className="card-desc">
               Thanks for reaching out. Your message is in the queue and I'll reply soon.
             </p>

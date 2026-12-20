@@ -33,8 +33,9 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
     if (!ctx) return;
 
     let animationId = 0;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    const SCALE = 0.5; // 75% fewer pixels to paint
+    let width = (canvas.width = Math.floor(window.innerWidth * SCALE));
+    let height = (canvas.height = Math.floor(window.innerHeight * SCALE));
 
     const ripples: Ripple[] = [];
     const orbs: CausticOrb[] = Array.from({ length: 6 }, (_, i) => ({
@@ -43,12 +44,12 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
       vx: (Math.random() - 0.5) * 0.45,
       vy: (Math.random() - 0.5) * 0.45,
       radius: Math.min(width, height) * (0.28 + Math.random() * 0.2),
-      hue: 185 + i * 11,
+      hue: 30 + i * 5,
     }));
 
     const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = canvas.width = Math.floor(window.innerWidth * SCALE);
+      height = canvas.height = Math.floor(window.innerHeight * SCALE);
     };
 
     let lastMove = 0;
@@ -65,14 +66,16 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
 
     const handlePointerMove = (e: PointerEvent) => {
       const now = performance.now();
-      if (now - lastMove > 55) {
-        spawnRipple(e.clientX, e.clientY, false);
+      if (now - lastMove > 90 && ripples.length < 8) {
+        spawnRipple(e.clientX * SCALE, e.clientY * SCALE, false);
         lastMove = now;
       }
     };
 
     const handlePointerDown = (e: PointerEvent) => {
-      spawnRipple(e.clientX, e.clientY, true);
+      if (ripples.length < 12) {
+        spawnRipple(e.clientX * SCALE, e.clientY * SCALE, true);
+      }
     };
 
     window.addEventListener('resize', handleResize);
@@ -80,12 +83,16 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
     window.addEventListener('pointerdown', handlePointerDown);
 
     let tick = 0;
-    const render = () => {
-      tick += 0.008;
+    let lastFrame = 0;
+    const render = (now = 0) => {
+      animationId = requestAnimationFrame(render);
+      if (now - lastFrame < 33) return;
+      lastFrame = now;
+
+      tick += 0.016;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Drifting watery caustic orbs
-      ctx.globalCompositeOperation = theme === 'abyss' ? 'screen' : 'multiply';
+      // 1. Drifting watery caustic orbs (default source-over blending)
       for (const orb of orbs) {
         orb.x += orb.vx + Math.sin(tick + orb.hue) * 0.25;
         orb.y += orb.vy + Math.cos(tick + orb.hue) * 0.25;
@@ -97,13 +104,13 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
 
         const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.radius);
         if (theme === 'abyss') {
-          grad.addColorStop(0, `hsla(${orb.hue}, 92%, 58%, 0.22)`);
-          grad.addColorStop(0.55, `hsla(${orb.hue + 14}, 85%, 38%, 0.09)`);
-          grad.addColorStop(1, 'hsla(210, 90%, 10%, 0)');
+          grad.addColorStop(0, `hsla(${orb.hue}, 24%, 52%, 0.09)`);
+          grad.addColorStop(0.55, `hsla(${orb.hue + 6}, 18%, 36%, 0.04)`);
+          grad.addColorStop(1, 'hsla(30, 14%, 10%, 0)');
         } else {
-          grad.addColorStop(0, `hsla(${orb.hue}, 82%, 62%, 0.18)`);
-          grad.addColorStop(0.6, `hsla(${orb.hue + 10}, 70%, 78%, 0.08)`);
-          grad.addColorStop(1, 'hsla(200, 60%, 96%, 0)');
+          grad.addColorStop(0, `hsla(${orb.hue}, 26%, 68%, 0.14)`);
+          grad.addColorStop(0.6, `hsla(${orb.hue + 6}, 20%, 78%, 0.06)`);
+          grad.addColorStop(1, 'hsla(40, 30%, 95%, 0)');
         }
 
         ctx.fillStyle = grad;
@@ -128,8 +135,8 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
         }
         ctx.strokeStyle =
           theme === 'abyss'
-            ? 'rgba(125, 211, 252, 0.05)'
-            : 'rgba(14, 116, 144, 0.06)';
+            ? 'rgba(226, 214, 194, 0.04)'
+            : 'rgba(92, 78, 60, 0.05)';
         ctx.stroke();
       }
 
@@ -148,9 +155,9 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
         ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
         ctx.strokeStyle =
           theme === 'abyss'
-            ? `rgba(165, 243, 252, ${r.alpha})`
-            : `rgba(2, 132, 199, ${r.alpha})`;
-        ctx.lineWidth = 1.5;
+            ? `rgba(218, 200, 174, ${r.alpha * 0.7})`
+            : `rgba(120, 96, 70, ${r.alpha * 0.55})`;
+        ctx.lineWidth = 1.3;
         ctx.stroke();
 
         // Inner harmonic ring
@@ -159,14 +166,13 @@ export const WaterCanvas: React.FC<WaterCanvasProps> = ({ theme }) => {
           ctx.arc(r.x, r.y, r.radius * 0.68, 0, Math.PI * 2);
           ctx.strokeStyle =
             theme === 'abyss'
-              ? `rgba(56, 189, 248, ${r.alpha * 0.5})`
-              : `rgba(14, 165, 233, ${r.alpha * 0.45})`;
-          ctx.lineWidth = 0.8;
+              ? `rgba(196, 154, 108, ${r.alpha * 0.4})`
+              : `rgba(138, 102, 66, ${r.alpha * 0.3})`;
+          ctx.lineWidth = 0.7;
           ctx.stroke();
         }
       }
 
-      animationId = requestAnimationFrame(render);
     };
 
     render();

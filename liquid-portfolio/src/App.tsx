@@ -3,13 +3,13 @@ import {
   Check,
   Command,
   Copy,
-  Droplets,
+  Layers,
   Moon,
   Sun,
 } from 'lucide-react';
 import { PROFILE, SLIDING_GRID_DECK, type ThemeMode } from './data/portfolio';
 import { CHAMBERS, type ChamberMeta } from './data/chambers';
-import { WaterCanvas } from './components/WaterCanvas';
+import { PaperBackdrop } from './components/PaperBackdrop';
 import { LiquidCursor } from './components/LiquidCursor';
 import { SpatialViewport } from './components/SpatialViewport';
 import { SpatialRadar } from './components/SpatialRadar';
@@ -19,11 +19,22 @@ import { ApiPlayground } from './components/ApiPlayground';
 import { LiquidTerminal } from './components/LiquidTerminal';
 import { GitHubPulse } from './components/GithubPulse';
 import { ContactRipple } from './components/ContactRipple';
-import { TechCurrent } from './components/TechCurrent';
+import { GitHubActivityCharts } from './components/GitHubActivityCharts';
+import { TimelineWave } from './components/TimelineWave';
+import { ArchitectureVault } from './components/ArchitectureVault';
 import { AmbientOceanAudio } from './components/AmbientOceanAudio';
 import { CommandPalette } from './components/CommandPalette';
+import { useExplorerLevel } from './hooks/useExplorerLevel';
+import { LevelHud } from './components/LevelHud';
+import { SkillLevels } from './components/SkillLevels';
+import { GradientMoodBar, type WaterGrading } from './components/GradientMoodBar';
+import { MagneticButton } from './components/MagneticButton';
+import { GradeBadge } from './components/GradeBadge';
 import './styles/liquid.css';
 import './styles/spatial.css';
+import './styles/3d-levels.css';
+import './styles/gradings-anim.css';
+import './styles/paper-arch.css';
 
 const GithubIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
   <svg
@@ -44,9 +55,17 @@ const GithubIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
 
 export const App: React.FC = () => {
   const [theme, setTheme] = useState<ThemeMode>('abyss');
+  const [grading, setGrading] = useState<WaterGrading>('vellum');
   const [activeChamber, setActiveChamber] = useState<ChamberMeta>(CHAMBERS[0]);
   const [copied, setCopied] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+  const explorer = useExplorerLevel();
+
+  const navigateTo = (chamber: ChamberMeta) => {
+    setActiveChamber(chamber);
+    explorer.grantXp(`chamber-${chamber.id}`, 35, `Explored ${chamber.title}`);
+  };
 
   const toggleTheme = () => setTheme((prev) => (prev === 'abyss' ? 'glacial' : 'abyss'));
 
@@ -77,10 +96,24 @@ export const App: React.FC = () => {
         return (
           <div className="chamber-stack">
             <section className="hero-panel liquid-surface">
-              <div className="hero-orb" aria-hidden="true" />
+              <div className="hero-orb" aria-hidden="true">
+                <div className="hero-folio-photo">
+                  {avatarError ? (
+                    <span className="hero-folio-initials">JKM</span>
+                  ) : (
+                    <img
+                      src={`https://github.com/${PROFILE.handle}.png?size=400`}
+                      alt={`${PROFILE.name} GitHub avatar`}
+                      onError={() => setAvatarError(true)}
+                      loading="eager"
+                    />
+                  )}
+                </div>
+              </div>
               <div className="status-badge">
                 <span className="pulse-dot" />
-                Spatial Liquid OS • @{PROFILE.handle}
+                Architectural Folio • @{PROFILE.handle}
+                <GradeBadge grade="S+" label="Systems" />
               </div>
               <h1 className="hero-title">
                 {PROFILE.name}
@@ -88,12 +121,9 @@ export const App: React.FC = () => {
               </h1>
               <p className="hero-bio">{PROFILE.bio}</p>
               <div className="hero-actions">
-                <button
-                  className="liquid-cta"
-                  onClick={() => setActiveChamber(CHAMBERS[1])}
-                >
+                <MagneticButton onClick={() => navigateTo(CHAMBERS[1])}>
                   Enter Projects Chamber
-                </button>
+                </MagneticButton>
                 <a
                   href={PROFILE.github}
                   target="_blank"
@@ -108,7 +138,7 @@ export const App: React.FC = () => {
                 </button>
               </div>
             </section>
-            <TechCurrent />
+            <GitHubActivityCharts />
           </div>
         );
 
@@ -117,6 +147,27 @@ export const App: React.FC = () => {
 
       case 'blueprint':
         return <SystemBlueprint />;
+
+      case 'journey':
+        return <TimelineWave />;
+
+      case 'skills':
+        return (
+          <SkillLevels
+            onInspectSkill={(id) =>
+              explorer.grantXp(`skill-${id}`, 20, 'Inspected Skill Stack')
+            }
+          />
+        );
+
+      case 'vault':
+        return (
+          <ArchitectureVault
+            onInspectDecision={(id, code) =>
+              explorer.grantXp(`adr-${id}`, 25, `Read ${code}`)
+            }
+          />
+        );
 
       case 'terminal':
         return <LiquidTerminal />;
@@ -139,19 +190,19 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`app-shell spatial-mode theme-${theme}`}
+      className={`app-shell spatial-mode theme-${theme} grading-${grading}`}
       style={{ '--chamber-glow': activeChamber.accentShift } as React.CSSProperties}
     >
+      <PaperBackdrop />
       <LiquidCursor />
-      <WaterCanvas theme={theme} />
 
       {/* Floating Spatial HUD Navbar */}
       <header className="glass-nav spatial-nav">
         <button
           className="brand brand-btn"
-          onClick={() => setActiveChamber(CHAMBERS[0])}
+          onClick={() => navigateTo(CHAMBERS[0])}
         >
-          <Droplets size={18} className="brand-drop" />
+          <Layers size={18} className="brand-drop" />
           <span>{PROFILE.handle}</span>
         </button>
 
@@ -159,7 +210,7 @@ export const App: React.FC = () => {
           {CHAMBERS.map((c) => (
             <button
               key={c.id}
-              onClick={() => setActiveChamber(c)}
+              onClick={() => navigateTo(c)}
               className={`spatial-nav-pill ${activeChamber.id === c.id ? 'active' : ''}`}
             >
               {c.shortLabel}
@@ -175,6 +226,7 @@ export const App: React.FC = () => {
           >
             <Command size={13} /> K
           </button>
+          <GradientMoodBar grading={grading} onChange={setGrading} />
           <AmbientOceanAudio />
           <button
             className="glass-icon-btn"
@@ -188,11 +240,12 @@ export const App: React.FC = () => {
 
       <SpatialViewport
         activeChamber={activeChamber}
-        onNavigate={setActiveChamber}
+        onNavigate={navigateTo}
         renderChamber={renderChamber}
       />
 
-      <SpatialRadar activeChamber={activeChamber} onSelect={setActiveChamber} />
+      <SpatialRadar activeChamber={activeChamber} onSelect={navigateTo} />
+      <LevelHud explorer={explorer} />
 
       <CommandPalette
         open={cmdOpen}

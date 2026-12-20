@@ -9,7 +9,7 @@ interface LogLine {
 }
 
 const INITIAL_LOGS: LogLine[] = [
-  { id: 1, kind: 'accent', text: `LiquidOS v2.6 — connected to @${PROFILE.handle}` },
+  { id: 1, kind: 'accent', text: `FolioOS v2.6 — connected to @${PROFILE.handle}` },
   { id: 2, kind: 'out', text: 'Type "help" to list available commands.' },
 ];
 
@@ -102,7 +102,7 @@ export const LiquidTerminal: React.FC = () => {
     <section className="terminal-section" id="terminal">
       <div className="section-heading">
         <span className="category-chip">Interactive CLI</span>
-        <h2>Liquid Shell</h2>
+        <h2>Command Shell</h2>
       </div>
 
       <div className="liquid-surface terminal-window">

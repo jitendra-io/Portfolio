@@ -18,8 +18,12 @@
   top: 1rem;
   left: 50%;
   transform: translateX(-50%);
-  width: min(94vw, 1080px);
+  width: min(96vw, 1280px);
   z-index: 60;
+}
+
+.spatial-nav .nav-links {
+  gap: 0.35rem;
 }
 
 .brand-btn {
@@ -35,10 +39,11 @@
   border: 1px solid transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  padding: 0.38rem 0.72rem;
+  padding: 0.34rem 0.58rem;
   border-radius: 999px;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.25s var(--ease-liquid);
 }
@@ -73,22 +78,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.75s var(--ease-liquid),
-    transform 0.85s var(--ease-liquid),
-    filter 0.75s var(--ease-liquid);
+  contain: layout style paint;
+  transition: opacity 0.45s var(--ease-liquid), transform 0.55s var(--ease-liquid);
 }
 
 .spatial-chamber.is-active {
   opacity: 1;
   transform: scale(1);
-  filter: blur(0px);
+  visibility: visible;
 }
 
 .spatial-chamber.is-distant {
-  opacity: 0.22;
-  transform: scale(0.88);
-  filter: blur(8px);
+  opacity: 0;
+  transform: scale(0.94);
   pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.45s ease, visibility 0s linear 0.45s;
 }
 
 .chamber-scroll-inner {
@@ -124,8 +129,8 @@
   font-size: 0.78rem;
   font-weight: 500;
   background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim);
   opacity: 0.75;
@@ -176,8 +181,8 @@
   padding: 0.8rem;
   border-radius: 22px;
   background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
   display: flex;
@@ -248,6 +253,98 @@
   text-align: center;
 }
 
+/* Architecture Vault (ADR) Chamber */
+.vault-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.vault-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.vault-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.4fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.vault-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vault-item {
+  width: 100%;
+  text-align: left;
+  color: var(--text-main);
+  font-family: inherit;
+  gap: 0.55rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.vault-item h4 {
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+
+.vault-item.active {
+  border-color: var(--accent-1);
+  background: var(--pill-bg);
+}
+
+.vault-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--accent-2);
+}
+
+.vault-detail {
+  gap: 1rem;
+}
+
+.vault-detail h3 {
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+
+.vault-blocks {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.vault-block {
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+}
+
+.vault-block-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-1);
+  margin-bottom: 0.35rem;
+}
+
+.vault-block p {
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--text-muted);
+}
+
 /* Mobile Compact Mode */
 @media (max-width: 900px) {
   .edge-portal span,
@@ -256,5 +353,8 @@
   }
   .spatial-chamber {
     padding: 5.5rem 1rem 4.5rem;
+  }
+  .vault-layout {
+    grid-template-columns: 1fr;
   }
 }

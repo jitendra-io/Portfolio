@@ -76,14 +76,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
       {
         id: 'nav-contact',
-        label: 'Jump to Contact Ripple',
+        label: 'Jump to Contact Dispatch',
         group: 'Navigation',
         hint: '#contact',
         run: () => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }),
       },
       {
         id: 'act-theme',
-        label: `Switch to ${theme === 'abyss' ? 'Glacial Light' : 'Abyssal Dark'} Water`,
+        label: `Switch to ${theme === 'abyss' ? 'Warm Cotton Paper' : 'Charcoal Ink Paper'}`,
         group: 'Actions',
         hint: 'Theme',
         run: onToggleTheme,
@@ -165,7 +165,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects, jump to section, or toggle water theme..."
+            placeholder="Search projects, jump to folio, or toggle paper theme..."
             className="cmd-input"
           />
           <button className="glass-icon-btn cmd-close" onClick={onClose} aria-label="Close">

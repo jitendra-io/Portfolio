@@ -92,8 +92,8 @@ export const AmbientOceanAudio: React.FC = () => {
     <button
       className={`glass-icon-btn audio-btn ${enabled ? 'playing' : ''}`}
       onClick={toggleAudio}
-      aria-label={enabled ? 'Mute ambient ocean sound' : 'Play ambient ocean sound'}
-      title={enabled ? 'Ocean ambience: ON' : 'Ocean ambience: OFF'}
+      aria-label={enabled ? 'Mute studio ambience' : 'Play studio ambience'}
+      title={enabled ? 'Studio ambience: ON' : 'Studio ambience: OFF'}
     >
       {enabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
     </button>

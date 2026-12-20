@@ -675,6 +675,110 @@
   background: var(--accent-1);
 }
 
+/* Homepage Interactive Location Globe */
+.globe-panel {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.45rem 1.65rem;
+  cursor: default;
+}
+
+.globe-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.globe-info h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.globe-pin-icon {
+  color: var(--accent-1);
+}
+
+.globe-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.globe-stat {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--paper-stack);
+  border: 1px solid var(--paper-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.globe-stat span {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.globe-stat strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.globe-focus-btn {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+}
+
+.globe-canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.globe-canvas {
+  width: 250px;
+  height: 250px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.globe-canvas:active {
+  cursor: grabbing;
+}
+
+.globe-hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .globe-panel {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .globe-info {
+    align-items: center;
+  }
+  .globe-focus-btn {
+    align-self: center;
+  }
+  .globe-stats {
+    width: 100%;
+  }
+}
+
 /* Project Card Live Icon Plate */
 .card-title-row {
   display: flex;
@@ -683,19 +787,19 @@
 }
 
 .project-icon {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 9px;
   object-fit: cover;
   border: 1px solid var(--paper-rule-strong);
   background: var(--paper-stack);
-  padding: 3px;
+  padding: 0;
   flex-shrink: 0;
 }
 
 .project-icon.lg {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 11px;
 }
 

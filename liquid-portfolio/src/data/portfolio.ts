@@ -164,7 +164,7 @@ export const SLIDING_GRID_DECK: GridSlide[] = [
         tech: ['React', 'TypeScript', 'Node.js', 'Google OAuth', 'Cloudflare'],
         span: 'tall',
         link: 'https://upperstore.pages.dev',
-        icon: 'https://www.google.com/s2/favicons?domain=upperstore.pages.dev&sz=128',
+        icon: 'https://upperstore.pages.dev/logo.jpg',
       },
       {
         id: 'ledger',

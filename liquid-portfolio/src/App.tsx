@@ -20,6 +20,7 @@ import { LiquidTerminal } from './components/LiquidTerminal';
 import { GitHubPulse } from './components/GithubPulse';
 import { ContactRipple } from './components/ContactRipple';
 import { GitHubActivityCharts } from './components/GitHubActivityCharts';
+import { LocationGlobe } from './components/LocationGlobe';
 import { FolioMetricsStrip } from './components/FolioMetricsStrip';
 import { TimelineWave } from './components/TimelineWave';
 import { ArchitectureVault } from './components/ArchitectureVault';
@@ -178,6 +179,7 @@ export const App: React.FC = () => {
             </section>
             <FolioMetricsStrip />
             <GitHubActivityCharts />
+            <LocationGlobe theme={theme} grading={grading} />
           </div>
         );
 

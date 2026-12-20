@@ -1,0 +1,260 @@
+/* Lock Viewport for Non-Linear Spatial Navigation */
+.app-shell.spatial-mode {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  padding-bottom: 0;
+  background: radial-gradient(
+      circle at 50% 45%,
+      var(--chamber-glow, rgba(56, 189, 248, 0.14)),
+      transparent 60%
+    ),
+    radial-gradient(circle at 20% 10%, var(--bg-mid), var(--bg-deep) 72%);
+  transition: background 0.9s var(--ease-liquid);
+}
+
+.spatial-nav {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 1080px);
+  z-index: 60;
+}
+
+.brand-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.spatial-nav-pill {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-liquid);
+}
+
+.spatial-nav-pill:hover,
+.spatial-nav-pill.active {
+  color: var(--text-main);
+  background: var(--pill-bg);
+  border-color: var(--glass-border);
+}
+
+/* 2D Spatial Camera Stage */
+.spatial-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.spatial-stage {
+  position: relative;
+  transition: transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.spatial-chamber {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+  padding: 6.2rem clamp(1.2rem, 5vw, 5.5rem) 5.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.75s var(--ease-liquid),
+    transform 0.85s var(--ease-liquid),
+    filter 0.75s var(--ease-liquid);
+}
+
+.spatial-chamber.is-active {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.spatial-chamber.is-distant {
+  opacity: 0.22;
+  transform: scale(0.88);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.chamber-scroll-inner {
+  width: min(100%, 1120px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 0.5rem;
+  scrollbar-width: none;
+}
+
+.chamber-scroll-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.chamber-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+/* Directional Edge Portals */
+.edge-portal {
+  position: fixed;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim);
+  opacity: 0.75;
+  transition: opacity 0.25s ease, transform 0.3s var(--ease-liquid), border-color 0.25s ease;
+}
+
+.edge-portal:hover {
+  opacity: 1;
+  border-color: var(--accent-1);
+}
+
+.portal-left {
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.portal-left:hover {
+  transform: translateY(-50%) translateX(-3px);
+}
+
+.portal-right {
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.portal-right:hover {
+  transform: translateY(-50%) translateX(3px);
+}
+
+.portal-up {
+  top: 5.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.portal-down {
+  bottom: 1.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Floating Spatial Radar Mini-Map */
+.spatial-radar {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 55;
+  padding: 0.8rem;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.radar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-2);
+}
+
+.radar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  gap: 0.35rem;
+}
+
+.radar-cell {
+  padding: 0.42rem 0.35rem;
+  border-radius: 11px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition: all 0.25s var(--ease-liquid);
+}
+
+.radar-cell:hover,
+.radar-cell.active {
+  border-color: var(--accent-1);
+  background: var(--pill-bg);
+  color: var(--text-main);
+}
+
+.radar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--glass-border);
+}
+
+.radar-cell.active .radar-dot {
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--accent-2);
+}
+
+.radar-label {
+  font-size: 0.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.radar-hint {
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Mobile Compact Mode */
+@media (max-width: 900px) {
+  .edge-portal span,
+  .spatial-radar {
+    display: none;
+  }
+  .spatial-chamber {
+    padding: 5.5rem 1rem 4.5rem;
+  }
+}

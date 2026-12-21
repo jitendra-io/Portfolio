@@ -23,6 +23,7 @@ import { GitHubActivityCharts } from './components/GitHubActivityCharts';
 import { LocationGlobe } from './components/LocationGlobe';
 import { FolioMetricsStrip } from './components/FolioMetricsStrip';
 import { TimelineWave } from './components/TimelineWave';
+import { JourneyRoad } from './components/JourneyRoad';
 import { ArchitectureVault } from './components/ArchitectureVault';
 import { QueueSimulator } from './components/QueueSimulator';
 import { EngineeringSpecs } from './components/EngineeringSpecs';
@@ -42,6 +43,7 @@ import './styles/gradings-anim.css';
 import './styles/paper-arch.css';
 import './styles/expansions.css';
 import './styles/journey-fold.css';
+import './styles/journey-road.css';
 
 const GithubIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
   <svg
@@ -191,11 +193,14 @@ export const App: React.FC = () => {
 
       case 'journey':
         return (
-          <TimelineWave
-            onInspectChapter={(id, stage) =>
-              explorer.grantXp(`journey-${id}`, 20, `Unfolded ${stage}`)
-            }
-          />
+          <div className="chamber-stack">
+            <TimelineWave
+              onInspectChapter={(id, stage) =>
+                explorer.grantXp(`journey-${id}`, 20, `Unfolded ${stage}`)
+              }
+            />
+            <JourneyRoad />
+          </div>
         );
 
       case 'skills':
